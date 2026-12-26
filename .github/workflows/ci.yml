@@ -112,9 +112,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set lowercase Docker image name
+      - name: Set valid Docker image name
+        shell: bash
         run: |
-          echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          IMAGE_REPO="${GITHUB_REPOSITORY,,}"
+
+          while [[ "$IMAGE_REPO" == *- ]]; do
+            IMAGE_REPO="${IMAGE_REPO%-}"
+          done
+
+          echo "IMAGE_NAME=ghcr.io/${IMAGE_REPO}" >> "$GITHUB_ENV"
+          echo "Docker image: ghcr.io/${IMAGE_REPO}"
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
